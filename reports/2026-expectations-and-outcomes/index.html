@@ -396,6 +396,7 @@ details.more[open] > summary{margin-bottom:6px}
 .p2hm{overflow-x:auto}
 .p2cat{font-size:14.5px;font-weight:800;margin:18px 0 4px;padding:4px 10px;border-left:5px solid var(--y26);background:color-mix(in srgb,var(--y26) 8%,var(--paper));border-radius:0 6px 6px 0}
 .p2tr{display:grid;grid-template-columns:minmax(9em,22em) 1fr 3.4em;gap:14px 12px;align-items:center;font-size:13px}
+.optnote{margin:12px 0 0;display:flex;flex-direction:column;gap:2px;font-size:12px;line-height:1.55;color:var(--muted)} .optnote b{color:var(--fg2);font-weight:700}
 .p2tr .lab{line-height:1.4} .p2tr .lm{font-weight:700} .p2tr .lp{font-size:11.5px;color:var(--muted);line-height:1.4;margin-top:1px} .p2tr .trk{position:relative;height:30px} .p2tr .trk:before{content:'';position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--rule)}
 .p2tr .ln{position:absolute;top:50%;height:3px;transform:translateY(-1.5px);background:var(--tc)} .p2tr .ah{position:absolute;top:50%;width:0;height:0;border-top:6px solid transparent;border-bottom:6px solid transparent;transform:translateY(-6px)}
 .p2tr .pt{position:absolute;top:50%;width:22px;height:22px;border-radius:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:800;border:2px solid var(--tc)}
@@ -1267,7 +1268,7 @@ addEventListener('resize', CUTF);
   head(el, 'OC-19 × OC-20', 'そもそも、その期待されていた成果の水準は、どのくらい挑戦的でしたか？ → この1年、あなた自身に期待されていた成果と比べて、実際の成果はどうでしたか？', `期待の高さと成果を答えた人 n=${rows.reduce((a, r) => a + r.vals.slice(0, 5).reduce((x, y) => x + y, 0), 0)}。` + '左が期待されていた成果の水準。右は、期待の高さに成果の段数（大きく上回った＝2段上、やや上回った＝1段上、おおむね期待どおり＝同じ高さ、やや下回った＝1段下、大きく下回った＝2段下）を足した高さの順に積み、3つに分けたもの（高い成果＝挑戦的な期待だったの高さ以上、順当な成果＝順当な期待だったの高さ、控えめな成果＝余裕のある期待だったの高さ以下）。右の縦の長さと、線の太さは人数。「はっきりしていない・わからない」は除く');
   CUT(el, 'この1年であなた自身に期待されていた成果の水準は、どのくらい挑戦的でしたか？ → 期待されていた成果と比べて、実際の成果はどうでしたか？');   /* 2026-12-15 ユーザー指示：設問を大きくまとめているので見出しに。正確な設問文はその下 */
   /* 2026-12-14：線の太さは全体に占める人数の割合。右側は、成果を加えた高さの順に人数分の縦の長さで積み、3つの区分に分ける（ユーザー指示） */
-  const LV = ['余裕のある期待だった', '順当な期待だった', '挑戦的な期待だった', '非常に挑戦的な期待だった'], W = 780, H = document.body.classList.contains('deckp') ? 340 : 460,   /* 2026-12-15 ユーザー指示：パネルでは図を大きく。縦を詰めて、横いっぱいに広げても1画面に入るように */ XL = 195, XR = 460, T = 34, B = 20, GAP = 10;
+  const LV = ['余裕のある期待だった', '順当な期待だった', '挑戦的な期待だった', '非常に挑戦的な期待だった'], W = 780, H = document.body.classList.contains('deckp') ? 340 : 460,   /* 2026-12-15 ユーザー指示：パネルでは図を大きく。縦を詰めて、横いっぱいに広げても1画面に入るように */ XL = 195, XR = 460, T = 34, B = 36, GAP = 10;   /* 下の余白：名前の下の括弧書きと n= が入るように（2026-12-18） */
   const Ys = v => T + (6.2 - v) / 7.4 * (H - T - B);   /* 左（期待されていた成果の水準）の高さ */
   const ST = [[2, '--bS', '大きく上回った'], [1, '--bM', 'やや上回った'], [0, '--fg2', 'おおむね期待どおり'], [-1, '--rM', 'やや下回った'], [-2, '--rS', '大きく下回った']];
   const id = 'p2f' + Math.random().toString(36).slice(2, 6);
@@ -1282,7 +1283,9 @@ addEventListener('resize', CUTF);
   TB.forEach(t => { t.y0 = y; for (let v = t[2]; v >= t[1]; v--) { const h = (cnt[v] || 0) * hU; if (h) yE[v] = y + h / 2; y += h; } t.y1 = y; t.n = Math.round((t.y1 - t.y0) / hU); y += GAP; });
   /* 2026-12-14：左の丸は、右の同じ高さ（期待どおりの行き先）と同じ y に置く。期待どおりの線が水平になる（ユーザー指示） */
   const Ly = v => yE[v] != null ? yE[v] : Ys(v);
+  const LVP = ['無理なく届く', '努力すれば届く', '達成は困難', '達成は非常に困難'];   /* 2026-12-18 ユーザー指示：OC-20 の選択肢の括弧書きを、名前の下に薄く（文言はフォームと同じ） */
   for (let v = 1; v <= 4; v++) g += `<text x="${XL - 26}" y="${Ly(v) + 4}" text-anchor="end" font-size="12.5" fill="var(--fg)">${LV[v - 1]}</text>`;
+  for (let v = 1; v <= 4; v++) g += `<text x="${XL - 26}" y="${Ly(v) + 19}" text-anchor="end" font-size="10.5" fill="var(--muted)">（${LVP[v - 1]}）</text>`;
   TB.forEach(([nm, , , c], k) => { const t = TB[k], h = t.y1 - t.y0; if (!h) return; const one = h < 34, cy = (t.y0 + t.y1) / 2, pc = PN(t.n / N * 100) + `（${t.n}人）`;   /* 2026-12-17 ユーザー指示：割合と合わせて人数も */
     g += `<rect x="${XR + 6}" y="${t.y0}" width="${W - XR - 10}" height="${h}" fill="${c}" opacity=".07"/><rect x="${XR + 6}" y="${t.y0}" width="4" height="${h}" fill="${c}" opacity=".7"/>`
       + (one ? `<text x="${W - 8}" y="${cy + 4}" text-anchor="end" font-size="13" font-weight="800" fill="${c === 'var(--mid)' ? 'var(--fg2)' : c}">${nm}<tspan font-size="12" font-weight="700" fill="var(--fg)" dx="6">${pc}</tspan></text>`
@@ -1291,14 +1294,15 @@ addEventListener('resize', CUTF);
   FL.forEach(([lv, k, c]) => { const col = ST.find(s => s[0] === k)[1], name = ST.find(s => s[0] === k)[2], sw = 1 + c / N * 60;
     g += `<path d="M${XL + 8} ${Ly(lv)} L ${XR - 10} ${yE[lv + k]}" fill="none" stroke="var(${col})" stroke-width="${sw}" stroke-opacity=".7" marker-end="url(#${id}${k + 2})" data-tip="期待されていた成果の水準：${LV[lv - 1]} → ${name}：${TP(c / N * 100, N)}"><title>期待されていた成果の水準：${LV[lv - 1]} → ${name}：${c}人</title></path>`; });
   rows.forEach(r => { const lv = 4 - X.rows.indexOf(r), t = r.vals.slice(0, 5).reduce((a, b) => a + b, 0); if (!t) return;
-    g += `<circle cx="${XL}" cy="${Ly(lv)}" r="${4 + Math.sqrt(t) * 1.4}" fill="var(--paper)" stroke="var(--fg2)" stroke-width="2"/><text x="${XL - 26}" y="${Ly(lv) + 18}" text-anchor="end" font-size="10.5" fill="var(--muted)">n=${t}${t < 10 ? '（参考）' : ''}</text>`; });
+    g += `<circle cx="${XL}" cy="${Ly(lv)}" r="${4 + Math.sqrt(t) * 1.4}" fill="var(--paper)" stroke="var(--fg2)" stroke-width="2"/><text x="${XL - 26}" y="${Ly(lv) + 33}" text-anchor="end" font-size="10.5" fill="var(--muted)">n=${t}${t < 10 ? '（参考）' : ''}</text>`; });
   legend(el, ST.map(([k, c, name]) => [name, c]));
   const NT = P.tier;
   el.insertAdjacentHTML('beforeend', `<div class="hsc"><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="期待されていた成果の水準から期待の達成後への矢印">${g}</svg></div>`
 ); { const tp = $('#p2tier'); if (tp) { if (NT && NT.base) { tp.innerHTML = `<p>以下のグラフは、その「成果」がどの観点でのものだったか、への回答です。</p>`; const tp2 = $('#p2tier2'); if (tp2) tp2.innerHTML = `<p>当レポート作成者で「高い成果」と区分させてもらった${NT.perf}人（上記の図参照）を「高い成果を挙げたとみなせるプロダクトマネージャー」と定義しました。この後、そのセグメントの声などをピックアップしていきます。</p><p><b class="hl">区分に使った情報はいずれも本人の回答によるもので、客観的に測った成果ではない</b>ことにご留意ください。</p>`;   /* 2026-12-17 ユーザー指示：定義の段落は、成果の中身の図の下に */ }   /* 2026-12-15 ユーザーの文 */ else { tp.remove(); const t2 = $('#p2tier2'); if (t2) t2.remove(); } } } })();   /* 2026-12-15 ユーザー指示：この文は節の一番下に */
 /* 回答者の章（2026-11-19：今のフォームの設問。答えた人で割る。複数選択は選んだ人の割合） */
 /* 2026-12-14 ユーザー指示：帯の中のラベル。（ ）の補足を外し、長いものは分かりやすい位置（「～」の前、「・」の後）で2行に */
-const WNAME = o => o.replace(/（[^）]*）$/, '');
+const WKEEP = new Set(['QA（品質保証）']);   /* 2026-12-18 ユーザー指示：略語の補足は、帯のラベルにそのまま残す（図の下の説明には出さない） */
+const WNAME = o => WKEEP.has(o) ? o : o.replace(/（[^）]*）$/, '');
 const WLINES = o => { const t = WNAME(o); if (t.length < 6) return [t]; let m = t.match(/^(.+?)([～〜].+)$/); if (m && /\D$/.test(m[1])) return [m[1], m[2]]; m = t.match(/^(.+?・)(.+)$/); if (m && t.length >= 9) return [m[1], m[2]]; if (t.length >= 10) { const h = t.length / 2, ps = [...t.matchAll(/[がはを]/g)].map(x => x.index + 1).filter(k => k > 2 && k < t.length - 2).sort((x, y) => Math.abs(x - h) - Math.abs(y - h)); if (ps.length) return [t.slice(0, ps[0]), t.slice(ps[0])]; } return [t]; };   /* 長い文は、真ん中に近い助詞の後で */
 /* 帯の中にラベルを書き、はみ出すものは引き出し線で帯の外に（実際の大きさを測る。折りたたみを開いたときや、パネルの大きな文字でも測り直す）
    bar：帯、segs：区切り、labs：各区切りの名前（行の配列）、vals：割合の文字、keep：入らないときに区切りに残す文字、where：'above'｜'below' */
@@ -1393,6 +1397,11 @@ PAL.cg4 = [['--bS','--tS'],['--bM','--tM'],['--rM','--tM'],['--rS','--tS']];   /
   stack('#c-p2oc22', {q:'OC-22 × OC-19・20', title:'この1年にあなたが出した成果は、主にどの観点のものでしたか？（成果の区分ごと）', meta:`成果の観点を答えた人 n=${X.all ? X.all.n : X.rows.reduce((a, r) => a + r.n, 0)}。` + '成果の中身は1つだけ選択', cols:X.items.map(c => c.replace(/（[^）]*）/g, '')), pal:'ev5', rows:(X.all && X.all.n ? [X.all] : []).concat(X.rows.filter(g => g.n)).map(g => ({label:g.label, n:g.n, vals:g.vals.map(v => pct(v, g.n))})), groups:X.all && X.all.n ? 1 : 0});
   /* 2026-12-17 ユーザー指示：高い成果を挙げたとみなせる人を「高い成果」の人全員にしたので、事業成果・プロダクト成果の赤い枠は外した */
 })();
+/* 2026-12-18 ユーザー指示：帯の中では外している選択肢の括弧書きを、図の下に薄く（文言はフォームと同じ）。回答者の章の帯（ST-03・PR-06・BG-04。CO-06・PR-01 は自明なので出さない：ユーザー指示）と、成果の観点（OC-22） */
+const PNOTE = (host, names) => { const ps = names.filter(o => /（[^）]+）$/.test(o) && !WKEEP.has(o)); if (!host || !ps.length) return;
+  host.insertAdjacentHTML('beforeend', `<div class="optnote">${ps.map(o => { const m = o.match(/^(.*?)（([^）]+)）$/); return `<span><b>${esc(m[1])}</b>（${esc(m[2])}）</span>`; }).join('')}</div>`); };
+document.querySelectorAll(['ST-03', 'PR-06', 'BG-04'].map(q => `#c-w-${q} .w1bar`).join(',')).forEach(bar => { const sp = [...bar.querySelectorAll(':scope > span[data-tip]')]; if (sp.length) PNOTE(bar.parentElement, sp.map(e => e.dataset.tip.replace(/：[^：]*$/, ''))); });
+(() => { const X = P.oc22, el = $('#c-p2oc22'); if (!X || !el) return; const r = el.querySelector('.rows'); if (r) { const d = document.createElement('div'); r.after(d); PNOTE(d, X.items); d.replaceWith(...d.childNodes); } })();
 /* コラム：生成AIと、プロダクトマネージャーの気持ち（FU-02・03 の4区分と、理由 FU-13・14） */
 PAL.emo4 = [['--bS','--tS'],['--q2','--tS'],['--rS','--tS'],['--unk','--tM']];   /* p2-v0.45：ポジティブだけ → 両方 → ネガティブだけ → どちらも6未満 */
 (() => { const X = P.emo, el = $('#c-p2emo'); if (!X || !el) return; if (!X.rows[0].n) return noData(el, 'FU-02・03', '生成AIと、プロダクトマネージャーの気持ち');
@@ -1451,9 +1460,9 @@ const expChart = (X, el, sub) => { if (!X || !el) return; if (!X.n) return noDat
   const row = ([l, now, past, up, dn, k]) => { const d = Math.round((now - past) * 10) / 10, c = d >= 0.1 ? '--bS' : d <= -0.1 ? '--rS' : '--muted', lo = Math.min(now, past), hi = Math.max(now, past), u = now >= past;
     const ah = Math.abs(d) >= 0.1 ? `<span class="ah" style="left:calc(${x(now)} ${u ? '- 17px' : '+ 11px'});${u ? 'border-left:7px solid var(' + c + ')' : 'border-right:7px solid var(' + c + ')'}"></span>` : '';
     const tp = `${esc(l)}｜n=${k}｜1〜2年前：${past.toFixed(2)}点 → 今：${now.toFixed(2)}点（差 ${d > 0 ? '+' : ''}${d.toFixed(1)}点）｜上げた人 ${TP(up, k)}、下げた人 ${TP(dn, k)}`;
-    const lm = l.replace(/（[^）]*）/g, ''), lp = (l.match(/（([^）]*)）/) || [])[1];   /* 項目名は括弧書きを外して太く、括弧書きはその下に薄く（2026-12-10 ユーザー指示。下の区分線の図とそろえる） */
+    const lm = l.replace(/（[^）]*）/g, ''), lp = (l.match(/（([^）]*)）/) || [])[1];   /* 項目名は括弧書きを外して太く、括弧書きはその下に薄く（2026-12-10 ユーザー指示。下の区分線の図とそろえる。2026-12-18 ユーザー指示：コミットする成果の図も同じく出す） */
     const eb = true ? '' : (seen.add(c), hi <= 2.9 ? `<span class="elb" style="left:calc(${x(hi)} + 16px);color:var(${c})">${ELB[c]}</span>` : `<span class="elb" style="right:calc(100% - ${x(lo)} + 16px);color:var(${c})">${ELB[c]}</span>`);
-    return `<div class="lab"><div class="lm">${CMT_(lm)}</div>${lp && el.id !== 'c-p2mgcommit' ? `<div class="lp">（${esc(lp)}）</div>` : ''}</div><div class="trk" style="--tc:var(${c})" data-tip="${tp}">${eb}<span class="ln" style="left:${x(lo)};width:${w(hi - lo)}%"></span>${ah}<span class="pt past" style="left:${x(past)}" data-tip="${tp}">前</span><span class="pt now" style="left:${x(now)}" data-tip="${tp}">今</span></div><div class="ud" data-tip="${tp}"><span class="u">↑${Math.round(up)}%</span> <span class="d">↓${Math.round(dn)}%</span></div>`; };
+    return `<div class="lab"><div class="lm">${CMT_(lm)}</div>${lp ? `<div class="lp">（${esc(lp)}）</div>` : ''}</div><div class="trk" style="--tc:var(${c})" data-tip="${tp}">${eb}<span class="ln" style="left:${x(lo)};width:${w(hi - lo)}%"></span>${ah}<span class="pt past" style="left:${x(past)}" data-tip="${tp}">前</span><span class="pt now" style="left:${x(now)}" data-tip="${tp}">今</span></div><div class="ud" data-tip="${tp}"><span class="u">↑${Math.round(up)}%</span> <span class="d">↓${Math.round(dn)}%</span></div>`; };
   const AC = X.cols || (P.mgsplit && P.mgsplit.cols) || ['強く期待している', '期待している', 'さほど期待していない／少しは期待している', 'まったく期待していない'];   /* 目盛りは点数ではなく選択肢の文（2026-12-14 ユーザー指示）。4点＝強く期待している … 1点＝まったく期待していない */
   const axr = `<div class="p2tr ex"><div></div><div class="ax axo">${[3, 2, 1, 0].map((i, k) => `<span style="left:${x(k + 1)}">${esc(AC[i]).replace('／', '／<br>')}</span>`).join('')}</div><div class="ud" style="font-size:10.5px;color:var(--muted)">上げた／下げた人</div></div>`;   // 目盛りと列の見出しは、上にも下にも（2026-12-10 ユーザー指示）
   el.insertAdjacentHTML('beforeend', axr + ks.map((k, i) => { const end = i + 1 < ks.length ? ks[i + 1] : X.rows.length;
