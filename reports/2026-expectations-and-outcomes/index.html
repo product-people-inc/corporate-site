@@ -1322,17 +1322,35 @@ function LEADS(at, ref, out, where){ const RW = ref.getBoundingClientRect().widt
     const d = document.createElement('div'); d.className = 'flead ' + where; d.style.marginLeft = (ref.getBoundingClientRect().left - host.getBoundingClientRect().left) * K + 'px'; d.style.width = W + 'px';
     d.innerHTML = out.map(o => `<span><em>${esc(o.t)}</em>${o.v ? `<b>${o.v}</b>` : ''}</span><i></i>`).join(''); if (where === 'above') at.before(d); else at.after(d);
     /* 2026-12-14 ユーザー指示：線が文字の上を通らないように。線の先の横に文字を置き（左半分は線の右、右半分は線の左）、外側の線ほど深い段へ。線が他の文字を横切らない段を選ぶ */
-    const sp = [...d.querySelectorAll('span')], ln = [...d.querySelectorAll('i')], H = (sp[0]?.offsetHeight || 16) + 2, G = 11 / W * 100, HK = 8 / W * 100, P = [];
-    let nr = 0; const place = k => { const c = out[k].c, w = sp[k].offsetWidth / W * 100 + G, pref = c > 50;
-      for (let r = 0; ; r++) { const lax = r > 8;   // 段が深くなりすぎるときは、重なりだけを避ける（無限に探さない）
-        for (const right of [pref, !pref]) { const a = right ? c - w : c, b = right ? c : c + w; if (!lax && (a < 0 || b > 100)) continue;
-          if (P.some(q => q.r === r && q.a < b && a < q.b)) continue;                        // 同じ段の文字と重ならない
-          if (!lax && P.some(q => q.r > r && q.c > a && q.c < b)) continue;                  // 深い段へ下りる線が、この文字を横切らない
-          if (!lax && P.some(q => q.r < r && c > q.a && c < q.b)) continue;                  // この線が、浅い段の文字を横切らない
-          P.push({k, r, a, b, c}); nr = Math.max(nr, r + 1);
-          sp[k].style.left = Math.min(Math.max(right ? c - w + G / 2 : c + G, 0), 100 - w + G) + '%';   /* はみ出さない */ sp[k].style[where === 'above' ? 'bottom' : 'top'] = (r * H + 4) + 'px';
-          ln[k].className = right ? 'r' : 'l'; ln[k].style.left = (right ? c - HK : c) + '%'; ln[k].style.height = (r * H + 4 + H / 2) + 'px'; return; } } };
-    out.map((o, k) => k).sort((x, y) => Math.abs(out[x].c - 50) - Math.abs(out[y].c - 50)).forEach(place);   // 真ん中に近いものから浅い段へ
+    const sp = [...d.querySelectorAll('span')], ln = [...d.querySelectorAll('i')], H = (sp[0]?.offsetHeight || 16) + 2, G = 11 / W * 100, HK = 8 / W * 100;
+    /* 置き方を決める（order の順に、浅い段から）。段が深くなりすぎるときは、浅い段からもう一度探し、条件をゆるめる
+       （1回目：すべて守る／2回目：帯の幅からのはみ出しを許す／3回目：深い段へ下りる線がこの文字を横切るのも許す／4回目：重なりだけを避ける） */
+    const lay = order => { const P = []; let nr = 0, tm = 0;
+      order.forEach(k => { const c = out[k].c, w = sp[k].offsetWidth / W * 100 + G, pref = c > 50;
+        for (let t = 0, r = 0; ; r++) { if (t < 3 && r > 8) { t++; r = 0; } const lax = t >= 1, lax2 = t >= 2, lax3 = t >= 3; let done = false;
+          for (const right of [pref, !pref]) { const a0 = right ? c - w : c; if (!lax && (a0 < 0 || a0 + w > 100)) continue; const a = Math.min(Math.max(a0, 0), 100 - w), b = a + w;   /* はみ出すときは帯の中へ寄せた位置で重なりを調べる */
+            if (P.some(q => q.r === r && q.a < b && a < q.b)) continue;                        // 同じ段の文字と重ならない
+            if (!lax2 && P.some(q => q.r > r && q.c > a && q.c < b)) continue;                 // 深い段へ下りる線が、この文字を横切らない
+            if (!lax3 && P.some(q => q.r < r && c > q.a && c < q.b)) continue;                 // この線が、浅い段の文字を横切らない
+            P.push({k, r, a, b, c, w, right}); nr = Math.max(nr, r + 1); tm = Math.max(tm, t); done = true; break; }
+          if (done) break; } });
+      return {P, nr, tm}; };
+    /* 2026-12-18 ユーザー指示：線が縦に長く伸びて空きができないように。まず、条件をすべて守る置き方を、段の少ないほうから総当たりで探す（段 R＝1, 2, … 8。
+       文字は線の左か右。同じ段で重ならない／線が浅い段の文字を横切らない）。見つからないときだけ、上の順番どおりの置き方（条件をゆるめる）にする */
+    const ks = out.map((o, k) => k), WD = ks.map(k => sp[k].offsetWidth / W * 100 + G);
+    const ok2 = (p, q) => p.r === q.r ? !(p.a < q.b && q.a < p.b) : p.r > q.r ? !(p.c > q.a && p.c < q.b) : !(q.c > p.a && q.c < p.b);
+    let steps = 0; const search = R => { const ord = [...ks].sort((x, y) => WD[y] - WD[x]), P = [];
+      const go = i => { if (i === ord.length) return true; if (++steps > 20000) return false;   /* 探しすぎない（狭い画面で、ラベルが多いとき） */ const k = ord[i], c = out[k].c, w = WD[k], pref = c > 50;
+        for (let r = 0; r < R; r++) for (const right of [pref, !pref]) { const p = {k, r, c, w, right, a: right ? c - w : c, b: right ? c : c + w};
+          if (p.a < 0 || p.b > 100 || !P.every(q => ok2(p, q))) continue; P.push(p); if (go(i + 1)) return true; P.pop(); }
+        return false; };
+      return go(0) ? {P, nr: Math.max(...P.map(p => p.r)) + 1, tm: 0} : null; };
+    let best = null; for (let R = 1; R <= 8 && !best && steps <= 20000; R++) best = search(R);
+    if (!best) best = [[...ks].sort((x, y) => Math.abs(out[x].c - 50) - Math.abs(out[y].c - 50))].map(lay)[0];
+    const nr = best.nr;
+    best.P.forEach(({k, r, c, w, right, a}) => {
+      sp[k].style.left = (a != null ? a + (right ? G / 2 : G) : Math.min(Math.max(right ? c - w + G / 2 : c + G, 0), 100 - w + G)) + '%';   /* はみ出さない */ sp[k].style[where === 'above' ? 'bottom' : 'top'] = (r * H + 4) + 'px';
+      ln[k].className = right ? 'r' : 'l'; ln[k].style.left = (right ? c - HK : c) + '%'; ln[k].style.height = (r * H + 4 + H / 2) + 'px'; });
     d.style.height = nr * H + 6 + 'px'; return d; }
 /* 本文の帯グラフ：1本目の帯の中に選択肢の名前を書く（入らないものは引き出し線で帯の上に）。凡例には、1本目にない（0%の）選択肢だけを残す */
 /* 2026-12-14 ユーザー指示：ほかの帯グラフにも広げる。帯グラフ（stack）はすべて、描いたあとに INLEG を通す */
